@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gỗ Xinh - Trợ lý CRM AI</title>
+    <!-- Google Fonts: Outfit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Markdown Parser (marked.js) -->
+    <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fa-solid fa-couch gold-gradient-text"></i>
+                    <span class="brand-name">Gỗ Xinh <span class="badge">CRM AI</span></span>
+                </div>
+            </div>
+            
+            <div class="sidebar-content">
+                <div class="section-title">Gợi ý câu hỏi</div>
+                <div class="quick-prompts">
+                    <button class="prompt-btn" data-text="Tổng doanh thu và số đơn đang chờ xử lý hiện tại là bao nhiêu?">
+                        <i class="fa-solid fa-chart-line"></i> Báo cáo doanh thu & Đơn chờ
+                    </button>
+                    <button class="prompt-btn" data-text="Cho em xem thông tin đơn hàng DH002">
+                        <i class="fa-solid fa-receipt"></i> Tra cứu đơn DH002
+                    </button>
+                    <button class="prompt-btn" data-text="Tìm thông tin của khách hàng Trần Thị B">
+                        <i class="fa-solid fa-user-shield"></i> Tìm thông tin KH Trần Thị B
+                    </button>
+                    <button class="prompt-btn" data-text="Các sản phẩm làm từ gỗ sồi bên mình có giá bao nhiêu và kích thước thế nào?">
+                        <i class="fa-solid fa-tree"></i> Tra cứu sản phẩm gỗ sồi
+                    </button>
+                    <button class="prompt-btn" data-text="Bên mình có chính sách bảo hành bàn ghế gỗ như thế nào?">
+                        <i class="fa-solid fa-shield-halved"></i> Chính sách bảo hành
+                    </button>
+                    <button class="prompt-btn" data-text="Phí vận chuyển và lắp đặt tính như thế nào anh?">
+                        <i class="fa-solid fa-truck-fast"></i> Phí ship và lắp đặt
+                    </button>
+                </div>
+            </div>
+
+            <div class="sidebar-footer">
+                <div class="system-status">
+                    <span class="status-indicator online"></span>
+                    <span class="status-text">Hệ thống sẵn sàng</span>
+                </div>
+                <button class="clear-chat-btn" id="clear-chat">
+                    <i class="fa-solid fa-trash-can"></i> Xóa hội thoại
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Chat Area -->
+        <main class="chat-area">
+            <header class="chat-header">
+                <div class="agent-info">
+                    <div class="agent-avatar">
+                        <i class="fa-solid fa-robot"></i>
+                        <span class="active-badge"></span>
+                    </div>
+                    <div>
+                        <h1 class="agent-name">Trợ lý Gỗ Xinh</h1>
+                        <p class="agent-subtitle">Chăm sóc khách hàng & Tra cứu CRM tự động</p>
+                    </div>
+                </div>
+                <div class="header-actions">
+                    <button class="icon-btn" title="Thông tin"><i class="fa-solid fa-circle-info"></i></button>
+                </div>
+            </header>
+
+            <!-- Messages Window -->
+            <div class="messages-container" id="messages-container">
+                <!-- Welcome Message -->
+                <div class="welcome-card">
+                    <div class="welcome-icon">
+                        <i class="fa-solid fa-handshake-angle"></i>
+                    </div>
+                    <h2>Xin chào anh/chị!</h2>
+                    <p>Em là **Trợ lý Gỗ Xinh AI**, được thiết kế để hỗ trợ tra cứu thông tin đơn hàng, khách hàng, sản phẩm trên Google Sheets và giải đáp các chính sách nội bộ của Gỗ Xinh.</p>
+                    <div class="features-grid">
+                        <div class="feature-item">
+                            <i class="fa-solid fa-database text-green"></i>
+                            <span>Tra cứu CRM từ Sheets thực tế</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fa-solid fa-comment-dots text-purple"></i>
+                            <span>Giao tiếp văn phong thân thiện</span>
+                        </div>
+                        <div class="feature-item">
+                            <i class="fa-solid fa-book-open text-orange"></i>
+                            <span>Nắm vững chính sách nội bộ</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Input Controls -->
+            <footer class="chat-footer">
+                <form class="input-form" id="chat-form">
+                    <input type="text" id="user-input" placeholder="Nhập câu hỏi tại đây... (Ví dụ: Đơn hàng DH001 đã giao chưa em?)" required autocomplete="off">
+                    <button type="submit" class="send-btn" id="send-button">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+            </footer>
+        </main>
+    </div>
+    
+    <!-- Client-side Logic -->
+    <script src="app.js"></script>
+</body>
+</html>
+
