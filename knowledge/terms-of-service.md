@@ -1,11 +1,11 @@
-# THÔNG TIN NỘI BỘ VÀ CHÍNH SÁCH CÔNG TY (GỖ XINH)
+# THÔNG TIN NỘI BỘ VÀ CHÍNH SÁCH CÔNG TY (TƯỢNG GỖ ĐẸP)
 
-Tài liệu này chứa toàn bộ quy định, chính sách và FAQ nội bộ của công ty nội thất Gỗ Xinh. AI Agent cần đọc tài liệu này để giải đáp thắc mắc của khách hàng.
+Tài liệu này chứa toàn bộ quy định, chính sách và FAQ nội bộ của công ty nội thất Tượng Gỗ Đẹp. AI Agent cần đọc tài liệu này để giải đáp thắc mắc của khách hàng.
 
 ---
 
 ## 1. Giới thiệu công ty
-- **Tên công ty:** Công ty Nội thất Gỗ Xinh.
+- **Tên công ty:** Công ty Nội thất Tượng Gỗ Đẹp.
 - **Sản phẩm chính:** Bàn ăn, ghế ăn bọc da, tủ quần áo, giường ngủ và các thiết bị nội thất cao cấp làm từ gỗ tự nhiên (gỗ sồi, gỗ đỏ, gỗ cao su) và gỗ công nghiệp cao cấp (MDF lõi xanh chống ẩm).
 - **Showroom:** 123 Đường Láng, Đống Đa, Hà Nội.
 - **Hotline hỗ trợ:** 1900 8888 (Hoạt động từ 8:00 đến 21:00 hàng ngày).

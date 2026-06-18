@@ -12,6 +12,22 @@ function removeVietnameseTones(str: string): string {
     .toLowerCase();
 }
 
+// Helper function to normalize phone numbers for accurate matching
+function normalizePhoneNumber(phone: string): string {
+  if (!phone) return "";
+  // Loại bỏ mọi ký tự không phải số
+  let clean = phone.replace(/\D/g, "");
+  // Bỏ mã quốc gia 84 ở đầu
+  if (clean.startsWith("84")) {
+    clean = clean.substring(2);
+  }
+  // Bỏ số 0 ở đầu
+  if (clean.startsWith("0")) {
+    clean = clean.substring(1);
+  }
+  return clean;
+}
+
 /**
  * Tool lấy thông tin Dashboard của Đơn hàng (Tổng doanh thu, Đơn đang chờ)
  */
@@ -64,12 +80,67 @@ export const getOrdersDashboard = tool(
  * Tool tìm kiếm đơn hàng
  */
 export const searchOrders = tool(
-  async ({ query }) => {
-    console.log(`      [Tool: search_orders] Đang tìm đơn hàng với query: "${query}"`);
+  async ({ query }, config) => {
+    const userRole = config?.configurable?.userRole || "customer";
+    const phoneNumber = config?.configurable?.phoneNumber;
+
+    console.log(`      [Tool: search_orders] Đang tìm đơn hàng (Role: ${userRole}, SĐT: ${phoneNumber || "Chưa định danh"}) | Query: "${query}"`);
     try {
       const sheets = createSheetsClient();
       const spreadsheetId = getSpreadsheetId();
 
+      // Danh sách các tên khách hàng được phép xem đơn hàng
+      let allowedCustomerNames: string[] = [];
+
+      // 1. Phân quyền: Nếu là Khách hàng, bắt buộc phải định danh số điện thoại và tìm tên khách hàng tương ứng
+      if (userRole === "customer") {
+        if (!phoneNumber) {
+          console.log("      [Tool: search_orders] ❌ Không có SĐT định danh khi truy cập vai trò Customer.");
+          return JSON.stringify({
+            status: "error",
+            message: "Dạ, em chưa nhận diện được số điện thoại của anh/chị. Anh/chị vui lòng nhập số điện thoại trên giao diện để em hỗ trợ tra cứu đơn hàng nhé ạ!"
+          });
+        }
+
+        const normalizedPhone = normalizePhoneNumber(phoneNumber);
+        console.log(`      [Tool: search_orders] 🔒 Đang truy xuất thông tin khách hàng từ Sheet để so khớp SĐT: "${normalizedPhone}"`);
+
+        // Đọc sheet Khách hàng
+        const customersResponse = await sheets.spreadsheets.values.get({
+          spreadsheetId,
+          range: "'Khách hàng'!B2:F1000",
+        });
+
+        const customerRows = customersResponse.data.values;
+        if (customerRows && customerRows.length > 0) {
+          const custHeaders = customerRows[0].map((h: string) => h?.trim());
+          const nameIndex = custHeaders.indexOf("Họ và tên");
+          const phoneIndex = custHeaders.indexOf("Số điện thoại");
+
+          if (nameIndex !== -1 && phoneIndex !== -1) {
+            const dataCustRows = customerRows.slice(1);
+            dataCustRows.forEach((row) => {
+              const rowPhone = normalizePhoneNumber(row[phoneIndex] || "");
+              const rowName = row[nameIndex]?.trim();
+              if (rowPhone && rowPhone === normalizedPhone && rowName) {
+                allowedCustomerNames.push(rowName);
+              }
+            });
+          }
+        }
+
+        console.log(`      [Tool: search_orders] Tên khách hàng khớp với SĐT:`, allowedCustomerNames);
+
+        if (allowedCustomerNames.length === 0) {
+          return JSON.stringify({
+            status: "success",
+            data: [],
+            message: "Dạ, hiện tại em chưa tìm thấy thông tin khách hàng nào đăng ký với số điện thoại này trên hệ thống của Tượng Gỗ Đẹp ạ."
+          });
+        }
+      }
+
+      // 2. Truy xuất dữ liệu đơn hàng
       const response = await sheets.spreadsheets.values.get({
         spreadsheetId,
         range: "'Đơn hàng'!B7:K1000",
@@ -86,7 +157,7 @@ export const searchOrders = tool(
 
       console.log(`      [Tool: search_orders] Đọc được ${dataRows.length} dòng đơn hàng từ Google Sheet.`);
 
-      const orders = dataRows
+      let orders = dataRows
         .filter((row) => row[0] && row[0].trim() !== "")
         .map((row) => {
           const order: Record<string, string> = {};
@@ -96,19 +167,43 @@ export const searchOrders = tool(
           return order;
         });
 
+      // 3. Thực thi bộ lọc bảo mật phân quyền cho Khách hàng
+      if (userRole === "customer") {
+        orders = orders.filter((order) => {
+          const orderCustomerName = order["Tên khách hàng"]?.trim();
+          return orderCustomerName && allowedCustomerNames.includes(orderCustomerName);
+        });
+        console.log(`      [Tool: search_orders] 🔒 Đã lọc bảo mật: còn lại ${orders.length} đơn hàng thuộc quyền sở hữu của khách.`);
+      }
+
+      // 4. Lọc theo Query tìm kiếm nếu có
       if (!query || query.trim() === "") {
-        console.log("      [Tool: search_orders] Trả về toàn bộ danh sách đơn hàng.");
         return JSON.stringify({ status: "success", data: orders });
       }
 
       const normalizedQuery = removeVietnameseTones(query);
-      const filteredOrders = orders.filter((order) => {
-        return Object.values(order).some((val) =>
-          removeVietnameseTones(val).includes(normalizedQuery)
-        );
-      });
+      const cleanQuery = normalizePhoneNumber(query);
+      
+      // Nếu là Khách hàng và query trùng khớp hoặc liên quan chặt chẽ đến SĐT định danh,
+      // ta không thực hiện lọc từ khóa text trên các trường của dòng đơn hàng nữa.
+      const isQueryMatchPhone = userRole === "customer" && phoneNumber && (
+        cleanQuery === normalizePhoneNumber(phoneNumber) ||
+        normalizePhoneNumber(phoneNumber).includes(cleanQuery) ||
+        cleanQuery.includes(normalizePhoneNumber(phoneNumber))
+      );
 
-      console.log(`      [Tool: search_orders] Tìm thấy ${filteredOrders.length} đơn hàng phù hợp.`);
+      let filteredOrders = orders;
+      if (!isQueryMatchPhone) {
+        filteredOrders = orders.filter((order) => {
+          return Object.values(order).some((val) =>
+            removeVietnameseTones(val).includes(normalizedQuery)
+          );
+        });
+      } else {
+        console.log(`      [Tool: search_orders] 🔒 Query khớp với SĐT định danh khách hàng. Bỏ qua lọc từ khóa văn bản trên dòng đơn.`);
+      }
+
+      console.log(`      [Tool: search_orders] Tìm thấy ${filteredOrders.length} đơn hàng phù hợp sau bộ lọc.`);
       return JSON.stringify({
         status: "success",
         data: filteredOrders,

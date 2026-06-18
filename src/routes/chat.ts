@@ -14,6 +14,8 @@ interface ChatRequest {
   messages: ChatMessage[];
   sessionId?: string;
   userId?: string;
+  userRole?: "customer" | "employee";
+  phoneNumber?: string;
 }
 
 chatRouter.post("/", async (c) => {
@@ -33,9 +35,11 @@ chatRouter.post("/", async (c) => {
 
     const sessionId = body.sessionId || `session_${requestId}`;
     const userId = body.userId || "anonymous";
+    const userRole = body.userRole || "customer";
+    const phoneNumber = body.phoneNumber || undefined;
 
     const lastUserMessage = body.messages[body.messages.length - 1]?.content || "";
-    console.log(`\n[${new Date().toLocaleTimeString()}] [Request #${requestId}] 📥 Nhận tin nhắn (Session: ${sessionId}): "${lastUserMessage}"`);
+    console.log(`\n[${new Date().toLocaleTimeString()}] [Request #${requestId}] 📥 Nhận tin nhắn (Role: ${userRole}, Session: ${sessionId}): "${lastUserMessage}"`);
 
     // Chuyển đổi tin nhắn từ client sang định dạng LangChain Message
     const formattedMessages = body.messages.map((msg) => {
@@ -50,12 +54,18 @@ chatRouter.post("/", async (c) => {
     const langfuseHandler = createLangfuseCallback(sessionId, userId);
     const callbacks = langfuseHandler ? [langfuseHandler] : [];
 
-    // Chạy LangGraph với danh sách messages hiện có
+    // Chạy LangGraph với danh sách messages hiện có và các metadata phân quyền
     console.log(`[Request #${requestId}] 🧠 Đang kích hoạt LangGraph Agent...`);
     const result = await graph.invoke({
       messages: formattedMessages,
+      userRole,
+      phoneNumber,
     }, {
       callbacks,
+      configurable: {
+        userRole,
+        phoneNumber,
+      }
     });
 
     // Flush trace lên Langfuse tức thì để tránh delay/batching

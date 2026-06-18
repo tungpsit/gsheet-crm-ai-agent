@@ -1,6 +1,6 @@
-# CRM Agent - Trợ lý CRM Gỗ Xinh
+# CRM Agent - Trợ lý CRM Tượng Gỗ Đẹp
 
-Dự án xây dựng một **AI CRM Agent** thông minh, được vận hành bởi **LangGraph.js**, chạy trên runtime **Bun** và phục vụ giao diện chat qua **Hono** web server. Agent có nhiệm vụ hỗ trợ tra cứu thông tin khách hàng, đơn hàng, sản phẩm trực tiếp từ Google Sheets và giải đáp thắc mắc về các chính sách nội bộ của công ty Gỗ Xinh (ngành nội thất gỗ).
+Dự án xây dựng một **AI CRM Agent** thông minh, được vận hành bởi **LangGraph.js**, chạy trên runtime **Bun** và phục vụ giao diện chat qua **Hono** web server. Agent có nhiệm vụ hỗ trợ tra cứu thông tin khách hàng, đơn hàng, sản phẩm trực tiếp từ Google Sheets và giải đáp thắc mắc về các chính sách nội bộ của công ty Tượng Gỗ Đẹp (ngành nội thất gỗ).
 
 Dự án được tích hợp sẵn **Langfuse Tracing & Observability** để giám sát cuộc gọi LLM, đo lường lượng token tiêu thụ và ghi vết quá trình thực thi các công cụ (tool call).
 
@@ -42,8 +42,8 @@ crm-agent/
 │       ├── chat.ts             # API chat (POST /api/chat) nhận tin nhắn & sessionId
 │       └── health.ts           # API kiểm tra sức khỏe server (GET /api/health)
 ├── knowledge/
-│   ├── persona.md              # Định nghĩa tính cách, văn phong của trợ lý Gỗ Xinh
-│   └── internal-info.md        # Tài liệu chính sách bảo hành, giao hàng, FAQ nội bộ
+│   ├── persona.md              # Định nghĩa tính cách, văn phong của trợ lý Tượng Gỗ Đẹp
+│   └── terms-of-service.md     # Tài liệu điều khoản dịch vụ và chính sách công ty công khai
 ├── public/                     # Thư mục chứa mã nguồn giao diện web (HTML/CSS/JS)
 ├── .env                        # File chứa các token và cấu hình nhạy cảm (bị gitignore)
 ├── .env.example                # Bản mẫu hướng dẫn điền các biến cấu hình
@@ -105,7 +105,7 @@ bun start
 ## 🧪 Kiểm thử & Xác minh
 
 1. **Kiểm thử qua Giao diện Web**:
-   Mở trình duyệt truy cập `http://localhost:3000`, nhập câu hỏi để chat với trợ lý Gỗ Xinh.
+   Mở trình duyệt truy cập `http://localhost:3000`, nhập câu hỏi để chat với trợ lý Tượng Gỗ Đẹp.
 2. **Kiểm thử API qua cURL**:
    ```bash
    curl -X POST http://localhost:3000/api/chat \

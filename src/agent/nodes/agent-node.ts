@@ -2,29 +2,48 @@ import { createLLM } from "../../config/llm";
 import { buildSystemPrompt } from "../../prompts/system-prompt";
 import { AgentStateType } from "../state";
 import { searchOrders, searchCustomers, searchProducts, getOrdersDashboard } from "../../tools/google-sheets";
-import { lookupInternalInfo } from "../../tools/knowledge-base";
+import { lookupTermsOfService, lookupGuides } from "../../tools/knowledge-base";
 import { SystemMessage } from "@langchain/core/messages";
 import { RunnableConfig } from "@langchain/core/runnables";
 
-const tools = [
+// Danh sách toàn bộ tools khả dụng trong hệ thống
+const employeeTools = [
   searchOrders,
   searchCustomers,
   searchProducts,
   getOrdersDashboard,
-  lookupInternalInfo,
+  lookupTermsOfService,
+  lookupGuides,
+];
+
+// Danh sách tools hạn chế dành riêng cho khách hàng
+const customerTools = [
+  searchOrders,
+  searchProducts,
+  lookupTermsOfService,
 ];
 
 /**
  * Node xử lý AI:
- * - Build system prompt động từ file markdown.
- * - Gọi LLM đã bind các tools.
+ * - Lấy vai trò userRole và số điện thoại định danh từ state.
+ * - Lọc bộ tools và xây dựng system prompt động theo quyền hạn.
+ * - Gọi LLM đã được bind bộ tools tương ứng.
  */
 export async function agentNode(state: AgentStateType, config?: RunnableConfig) {
-  console.log("   └─ [Agent Node] Đang tạo system prompt động...");
-  const model = createLLM();
-  const boundModel = model.bindTools(tools);
+  const userRole = state.userRole || "customer";
+  const phoneNumber = state.phoneNumber;
+
+  console.log(`   └─ [Agent Node] Vai trò: ${userRole.toUpperCase()} | SĐT: ${phoneNumber || "Chưa định danh"}`);
+  console.log("   └─ [Agent Node] Đang tạo system prompt động phân quyền...");
   
-  const systemPrompt = await buildSystemPrompt();
+  // Tạo system prompt động
+  const systemPrompt = await buildSystemPrompt(userRole, phoneNumber);
+  
+  // Xác định bộ tools được phép sử dụng
+  const allowedTools = userRole === "employee" ? employeeTools : customerTools;
+
+  const model = createLLM();
+  const boundModel = model.bindTools(allowedTools);
   
   // Inject system prompt vào vị trí đầu tiên của chuỗi hội thoại
   const messages = [
@@ -32,7 +51,7 @@ export async function agentNode(state: AgentStateType, config?: RunnableConfig) 
     ...state.messages,
   ];
 
-  console.log(`   └─ [Agent Node] Đang gọi LLM (Model: ${process.env.LLM_MODEL || "ds/deepseek-chat"})...`);
+  console.log(`   └─ [Agent Node] Đang gọi LLM với ${allowedTools.length} tools được bind...`);
   const response = await boundModel.invoke(messages, config);
 
   const toolCalls = (response as any).tool_calls || [];
@@ -49,4 +68,3 @@ export async function agentNode(state: AgentStateType, config?: RunnableConfig) 
     messages: [response],
   };
 }
-
